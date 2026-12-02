@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>013 — 🧩 Конструктор интерфейсов: собери UI из готовых деталей за 10 минут</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #faf8f5;
+  color: #1a1a1a;
+  line-height: 1.7;
+  margin: 0;
+  padding: 0;
+}
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 60px 40px 100px;
+}
+@media (max-width: 600px) {
+  .container { padding: 32px 20px 80px; }
+}
+h2 { font-weight: 700; font-size: 1.25rem; line-height: 1.3; margin: 2.5em 0 0.5em; }
+p { margin: 0.5em 0; }
+ul, ol { padding-left: 1.6em; margin: 0.4em 0; }
+li { margin: 4px 0; padding-top: 2px; padding-bottom: 2px; }
+strong { font-weight: 600; }
+a { color: #1a1a1a; }
+code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  background: #f0ece4;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.88em;
+}
+.meta { margin-bottom: 2em; }
+.meta p { margin: 0.25em 0; }
+.divider { border: none; border-top: 1px solid #e0dbd3; margin: 2.5em 0; }
+.code-block { position: relative; margin: 1em 0; }
+.code-block pre {
+  background: #f0ece4;
+  border-radius: 6px;
+  padding: 16px 48px 16px 20px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #37352f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #e4dfd6;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: #555;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.copy-btn:hover { background: #d8d2c8; }
+.copy-btn.copied { color: #2d7a4f; background: #d4edda; }
+.callout {
+  background: #f0ece4;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 1em 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.callout.blue { background: #e8f0fb; }
+.callout.green { background: #eaf4ee; }
+.callout .icon { font-size: 1.2em; flex-shrink: 0; margin-top: 2px; }
+.callout .body { flex: 1; }
+.step-label { font-weight: 700; font-size: 1.05rem; margin-top: 2em; margin-bottom: 0.3em; }
+.comp {
+  display: inline-block;
+  background: #f0ece4;
+  border: 1px solid #d8d2c8;
+  border-radius: 4px;
+  padding: 0 7px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.83em;
+  font-weight: 600;
+  color: #444;
+}
+.comp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 1em 0;
+}
+@media (max-width: 500px) { .comp-grid { grid-template-columns: 1fr; } }
+.comp-card {
+  background: #f0ece4;
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.comp-card .comp-name {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 4px;
+}
+.comp-card .comp-desc { font-size: 0.88rem; color: #555; line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.91rem; }
+th { background: #f0ece4; font-weight: 600; text-align: left; padding: 8px 12px; border: 1px solid #ddd8ce; }
+td { padding: 8px 12px; border: 1px solid #ddd8ce; vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="container">
+<article>
+
+<div class="meta">
+  <p>⏱ <strong>Время:</strong> 10–15 минут</p>
+  <p>🎯 <strong>Результат:</strong> страница интерфейса для твоего проекта, собранная из профессиональных компонентов — кнопки, карточки, таблицы, всплывающие окна</p>
+  <p>💻📱 Выполняется на компьютере (рекомендуется) или на телефоне</p>
+</div>
+
+<p>В уроке 002 мы сгенерировали сайт — целиком, одним промптом. Получилось красиво, но что внутри? Откуда берутся кнопки, карточки, формы? Сегодня разберёмся — и начнём строить интерфейсы осознанно: не «сделай мне красиво», а из конкретных деталей, как из LEGO.</p>
+
+<div class="callout blue">
+  <span class="icon">🤯</span>
+  <div class="body">Ты уже пользовался этими компонентами — твой Lovable-лендинг из урока 002 собран из той же библиотеки <strong>shadcn/ui</strong>. Сегодня узнаешь, что внутри.</div>
+</div>
+
+<hr class="divider">
+
+<h2>💗 За что все любят shadcn/ui</h2>
+<ul>
+  <li>🧱 <strong>50+ деталей в одном наборе</strong> — кнопки, карточки, таблицы, формы, меню — как LEGO для интерфейсов</li>
+  <li>💸 <strong>Бесплатно навсегда</strong> — дизайнер берёт 100–300К, shadcn/ui — 0 ₽</li>
+  <li>🔄 <strong>Меняешь одну деталь — остальное на месте</strong> — каждый компонент живёт отдельно</li>
+  <li>🏢 <strong>Stripe, Vercel, Linear собраны на нём</strong> — индустриальный стандарт, не учебная игрушка</li>
+  <li>🤯 <strong>Ты уже им пользуешься</strong> — твой Lovable-лендинг собран из shadcn/ui. Сегодня узнаешь, что внутри</li>
+</ul>
+
+<h2>С этой штукой ты научишься</h2>
+<ul>
+  <li>✅ Собирать страницу из готовых компонентов через промпт — за 10 минут</li>
+  <li>✅ Менять отдельные детали, не ломая остальное</li>
+  <li>✅ Читать любой сайт как набор деталей — кнопка, карточка, таблица</li>
+  <li>✅ Генерировать UI для своего проекта в v0.dev и Lovable</li>
+</ul>
+
+<h2>Тебе понадобится</h2>
+<ul>
+  <li>💻 Компьютер с браузером (рекомендуется) или 📱 телефон</li>
+  <li>🌐 <strong>v0.dev</strong> — ИИ-конструктор интерфейсов от Vercel, бесплатный тариф: 10 генераций в день. Зарегистрируешься в шаге 1 — <a href="https://v0.dev" target="_blank">v0.dev</a></li>
+  <li>🌐 Или <strong>Lovable</strong> — уже знакомый из урока 002, тоже работает с теми же компонентами — <a href="https://lovable.dev" target="_blank">lovable.dev</a></li>
+  <li>🤖 Любая нейросеть для шага 6 — Claude, ChatGPT или DeepSeek (<a href="https://chat.deepseek.com" target="_blank">chat.deepseek.com</a>, без VPN)</li>
+  <li>📋 Описание проекта из урока 001 (скопируй текст)</li>
+  <li>🔗 Ссылка на свой лендинг из урока 002 (пригодится в шаге 5)</li>
+</ul>
+
+<hr class="divider">
+
+<h2>💼 Где применить</h2>
+<ul>
+  <li>🧑‍💼 <strong>Показать продукт инвестору или клиенту</strong> — вместо слайдов «а вот так будет» генерируешь интерактивный интерфейс за 10 минут и даёшь понажимать кнопки</li>
+  <li>📊 <strong>Собрать дашборд метрик</strong> — таблицы, карточки с показателями, бейджи статусов — через промпт, без дизайнера и Figma</li>
+  <li>👥 <strong>Сделать внутренний портал</strong> — карточки вакансий, каталог, база знаний — за один вечер, без ТЗ разработчику</li>
+  <li>📋 <strong>Согласовать интерфейс с командой</strong> — интерактивный прототип вместо скриншотов в PDF — можно понажимать и сразу дать фидбек</li>
+  <li>💼 <strong>Получить стиль «как у Stripe»</strong> — показываешь клиенту прототип в том же стиле что у Stripe или Linear — за час, бесплатно</li>
+  <li>🛒 <strong>Сделать каталог или витрину</strong> — карточки товаров с ценами, бейджами «Хит» и кнопками «В корзину» — за один промпт</li>
+</ul>
+
+<hr class="divider">
+
+<h2>🪄 Что будем делать</h2>
+
+<p>Инструмент — <a href="https://v0.dev" target="_blank">v0.dev</a> — ИИ-генератор интерфейсов от Vercel. Пишешь описание в чате — получаешь готовую страницу из профессиональных компонентов. В шагах показываем на v0.dev, но всё то же самое можно делать в Lovable — оба используют одну библиотеку shadcn/ui.</p>
+
+<div class="step-label">Шаг 1. Зарегистрироваться в v0.dev</div>
+<ol>
+  <li>Открой <a href="https://v0.dev" target="_blank">v0.dev</a></li>
+  <li>Нажми <strong>Sign Up</strong> → войди через GitHub или Google</li>
+  <li>На бесплатном тарифе — 10 генераций в день. Для урока хватит с запасом</li>
+</ol>
+
+<div class="step-label">Шаг 2. Разминка: сгенерировать демо-страницу за 30 секунд</div>
+<p>Для начала — посмотрим, на что способен конструктор. Вставь в чат v0.dev:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Создай страницу дашборда для учебного проекта. Используй компоненты shadcn/ui:
+
+- Card с заголовком "Мой проект", описанием и бейджем "В разработке"
+- Три кнопки: "Запустить" (основная), "Настройки" (обводка), "Удалить" (красная)
+- Таблица с 4 строками: Название фичи, Статус (бейдж), Дата
+- Кнопка "Обратная связь", которая открывает модальное окно (Dialog) с текстовым полем
+
+Сделай аккуратную раскладку (layout) с отступами. Тёмный режим не нужен.</pre>
+</div>
+<p>Подожди 15–30 секунд. Появится готовая страница — с кнопками, карточками, таблицей и модальным окном. Понажимай — всё работает.</p>
+
+<div class="step-label">Шаг 3. Рассмотреть детали: из чего собрана страница</div>
+<p>Посмотри на результат внимательно. Каждый блок — это компонент — отдельная деталь интерфейса со своим поведением:</p>
+
+<div class="comp-grid">
+  <div class="comp-card">
+    <div class="comp-name">Button</div>
+    <div class="comp-desc">Нажимается. Варианты: основная, с обводкой, красная (для опасных действий)</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-name">Card</div>
+    <div class="comp-desc">Контейнер с заголовком, описанием, контентом. Группирует информацию</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-name">Badge</div>
+    <div class="comp-desc">Маленькая метка-статус: «В разработке», «Готово», «Срочно»</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-name">Table</div>
+    <div class="comp-desc">Строки и столбцы для структурированных данных</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-name">Dialog</div>
+    <div class="comp-desc">Модальное окно, которое появляется поверх страницы по нажатию кнопки</div>
+  </div>
+</div>
+
+<div class="callout">
+  <span class="icon">💡</span>
+  <div class="body">Каждая деталь — самостоятельная. Можно поменять цвет кнопки, не трогая карточку. Добавить бейдж, не ломая таблицу. Это главное отличие от генерации сайта целиком: ты управляешь деталями, а не всем сразу.</div>
+</div>
+
+<div class="step-label">Шаг 4. Поменять одну деталь — остальное на месте</div>
+<p>Ключевой эксперимент. В том же чате v0.dev напиши:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Поменяй кнопку "Запустить" на зелёную с иконкой Play. Остальное не трогай.</pre>
+</div>
+<p>Смотри: изменилась только кнопка. Карточка, таблица, модалка — всё на месте. Это и есть сила компонентного подхода.</p>
+<p>Попробуй ещё:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Добавь в карточку второй бейдж "Приоритет: Высокий" красного цвета.</pre>
+</div>
+<p>Бейдж появился — остальное не пострадало.</p>
+
+<div class="step-label">Шаг 5. Сравнить с Lovable-сайтом</div>
+<p>Помнишь урок 002? Открой свой Lovable-лендинг рядом с результатом из v0.dev и посмотри на совпадения:</p>
+
+<table>
+  <tr>
+    <th>Что ты видишь в лендинге</th>
+    <th>Как это называется</th>
+  </tr>
+  <tr>
+    <td>Кнопка «Начать» или «Попробовать»</td>
+    <td><span class="comp">Button</span> — такая же по стилю</td>
+  </tr>
+  <tr>
+    <td>Блоки с заголовком и описанием</td>
+    <td><span class="comp">Card</span> — тот же компонент</td>
+  </tr>
+  <tr>
+    <td>Секция с карточками фич</td>
+    <td>Каждая — <span class="comp">Card</span> с иконкой и текстом</td>
+  </tr>
+  <tr>
+    <td>Скруглённые углы, тени, отступы</td>
+    <td>Единый визуальный язык shadcn/ui</td>
+  </tr>
+</table>
+
+<div class="callout green">
+  <span class="icon">🎉</span>
+  <div class="body">Это не совпадение. Lovable использует ту же библиотеку shadcn/ui. Ты уже работал с этими компонентами — просто тогда они были скрыты за одним большим промптом. <strong>Теперь ты видишь детали, из которых собирался твой сайт.</strong></div>
+</div>
+
+<div class="step-label">Шаг 6. Собрать страницу для своего проекта</div>
+<p>Вместо того чтобы самому решать какие компоненты нужны — попроси LLM сгенерировать промпт для v0.dev. Открой любую нейросеть — <strong>Claude</strong>, <strong>ChatGPT</strong> или <strong>DeepSeek</strong> (<a href="https://chat.deepseek.com" target="_blank">chat.deepseek.com</a>, работает из России без VPN) — и отправь:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Я собираю страницу интерфейса для своего проекта в v0.dev — ИИ-конструкторе, который использует компоненты shadcn/ui (Button, Card, Badge, Table, Dialog и другие).
+
+Вот мой проект:
+{вставь описание проекта из урока 001}
+
+Напиши готовый промпт для v0.dev, который сгенерирует одну страницу интерфейса для этого проекта. Сам выбери, какие компоненты подходят и как их скомпоновать. Промпт должен описывать:
+- Что за страница (дашборд, каталог, админка, лендинг, форма — что лучше подходит)
+- Какие данные показывать
+- Какие действия доступны пользователю
+
+Результат: один блок текста, который я скопирую в v0.dev. Без пояснений — только промпт.</pre>
+</div>
+<p>LLM сгенерирует промпт под твой проект. Скопируй и вставь в новый чат v0.dev.</p>
+
+<div class="callout">
+  <span class="icon">🔍</span>
+  <div class="body">Попробуй «прочитать» любой красивый сайт: <a href="https://stripe.com" target="_blank">stripe.com</a>, <a href="https://vercel.com" target="_blank">vercel.com</a>, <a href="https://linear.app" target="_blank">linear.app</a>. Где карточки? Где кнопки? Где бейджи? Когда начинаешь видеть компоненты — любой интерфейс перестаёт быть магией.</div>
+</div>
+
+<hr class="divider">
+
+<h2>Что ждём в отчёте</h2>
+<ul>
+  <li>📸 Скриншот страницы из v0.dev — демо или для своего проекта</li>
+  <li>🧩 Какие компоненты использовал — перечисли (<span class="comp">Card</span>, <span class="comp">Button</span>, <span class="comp">Badge</span>, <span class="comp">Table</span>, <span class="comp">Dialog</span> или другие)</li>
+  <li>📝 Что за проект и почему такой набор компонентов</li>
+  <li>🧠 Сравнил с Lovable-сайтом из урока 002? Какие похожие элементы заметил?</li>
+  <li>⏱ Сколько заняло? Сколько генераций ушло?</li>
+</ul>
+
+<hr class="divider">
+
+<h2>⭐ Задание со звёздочкой</h2>
+<ul>
+  <li><strong>Свой проект</strong> — если в шагах был демо-промпт, теперь сгенерируй страницу именно для своего проекта: дашборд, админку, форму</li>
+  <li><strong>Сравни с Lovable</strong> — сгенерируй одну и ту же страницу в v0.dev и в Lovable. Что лучше для отдельных компонентов? Что — для целого сайта?</li>
+  <li><strong>Каталог компонентов</strong> — открой <a href="https://ui.shadcn.com/examples" target="_blank">ui.shadcn.com/examples</a> и найди 3 примера, которые подходят для твоего проекта. Скинь скриншоты и расскажи, зачем каждый</li>
+  <li><strong>Разбери чужой сайт</strong> — открой любой красивый сайт (stripe.com, notion.so, linear.app) и попробуй «прочитать» его как набор компонентов: где <span class="comp">Card</span>, где <span class="comp">Button</span>, где <span class="comp">Badge</span></li>
+</ul>
+
+<hr class="divider">
+
+<h2>🧼 Хозяйке на заметку</h2>
+<ul>
+  <li><strong>v0.dev = конструктор, не хостинг</strong> — результат можно посмотреть и скопировать код, но публичной ссылки (как в Lovable) нет. Для публикации нужно экспортировать и задеплоить</li>
+  <li><strong>10 генераций в день бесплатно</strong> — хватает для урока, но не для бесконечных экспериментов. Формулируй промпт точнее — экономь попытки</li>
+  <li><strong>Lovable и v0 — братья</strong> — оба используют shadcn/ui под капотом. Lovable генерирует целый сайт, v0 — отдельные компоненты и страницы. Для точечных задач (одна форма, один дашборд) v0 удобнее</li>
+  <li><strong>Компонент ≠ сайт</strong> — кнопка, карточка, таблица — это детали. Из деталей собирается страница, из страниц — сайт. Думай уровнями: <em>деталь → страница → приложение</em></li>
+  <li><strong>У каждого компонента есть варианты</strong> — кнопка бывает основная, с обводкой, красная, незаметная. Это не просто цвета, а роли: «удалить» = красная, «статус» = бейдж</li>
+  <li><strong>Не гонись за количеством компонентов</strong> — для первой версии страницы хватает 4–5 типов. <span class="comp">Button</span> + <span class="comp">Card</span> + <span class="comp">Badge</span> + <span class="comp">Table</span> = уже серьёзно</li>
+</ul>
+
+<hr class="divider">
+
+<h2>🌀 Альтернативы</h2>
+<ul>
+  <li><strong>Claude Artifacts</strong> — <a href="https://claude.ai" target="_blank">claude.ai</a> — генерирует компоненты на React прямо в чате, можно сразу опубликовать по ссылке <code>*.claude.site</code>. Без shadcn из коробки — стиль компонентов отличается</li>
+  <li><strong>Lovable</strong> — <a href="https://lovable.dev" target="_blank">lovable.dev</a> — генерирует целый сайт, а не отдельные компоненты. Если нужен лендинг — Lovable. Если нужна конкретная страница с конкретными деталями — v0.dev</li>
+  <li><strong>bolt.new</strong> — <a href="https://bolt.new" target="_blank">bolt.new</a> — полная IDE в браузере: генерация + редактирование + терминал. Ближе к «настоящей» разработке, но сложнее для первого знакомства</li>
+  <li><strong>Framer</strong> — <a href="https://framer.com" target="_blank">framer.com</a> — визуальный конструктор с мощными анимациями. Популярен у дизайнеров, но без компонентного подхода shadcn</li>
+</ul>
+
+<hr class="divider">
+
+<h2>📖 Словарик вайб-кодера</h2>
+<ul>
+  <li><strong>Компонент (Component)</strong> — самостоятельная деталь интерфейса: кнопка, карточка, таблица, модальное окно. Каждый компонент можно использовать много раз. Из компонентов собирается вся страница — как дом из кирпичей</li>
+  <li><strong>shadcn/ui</strong> — бесплатная библиотека из 50+ готовых компонентов для веб-интерфейсов. Особенность: компоненты копируются в проект — можно менять что угодно. Используется в Lovable, v0.dev и тысячах продуктов. Каталог: <a href="https://ui.shadcn.com" target="_blank">ui.shadcn.com</a></li>
+  <li><strong>Дизайн-система (Design System)</strong> — набор правил и деталей, которые делают интерфейс единым. Когда все кнопки одного стиля, все карточки с одинаковыми отступами, все цвета из одной палитры — это дизайн-система</li>
+  <li><strong>UI-кит (UI Kit)</strong> — набор готовых компонентов: кнопки, формы, карточки, иконки. shadcn/ui — это UI-кит. Раньше UI-киты рисовали в Figma, теперь — генерируют в v0.dev</li>
+  <li><strong>Вариант (Variant)</strong> — разновидность компонента для разных ситуаций. У кнопки: основная (default), с обводкой (outline), красная (destructive), призрачная (ghost). Вариант — не просто цвет, а роль</li>
+  <li><strong>Layout (Раскладка)</strong> — способ расположения элементов на странице: отступы, выравнивание, сетка. «Сделай аккуратную раскладку с отступами» — это и есть инструкция по layout</li>
+  <li><strong>Dialog (Модальное окно)</strong> — всплывающее окно поверх страницы. Появляется по нажатию кнопки, блокирует основной контент пока не закроешь. Используется для форм, подтверждений, предупреждений</li>
+</ul>
+
+</article>
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>010 — 📋 ТЗ-машина: три документа для проекта через один диалог с ИИ</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #faf8f5;
+  color: #1a1a1a;
+  line-height: 1.7;
+  margin: 0;
+  padding: 0;
+}
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 60px 40px 100px;
+}
+@media (max-width: 600px) {
+  .container { padding: 32px 20px 80px; }
+}
+h2 {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: 2.5em 0 0.5em;
+}
+p { margin: 0.5em 0; }
+ul, ol {
+  padding-left: 1.6em;
+  margin: 0.4em 0;
+}
+li {
+  margin: 4px 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+strong { font-weight: 600; }
+a { color: #1a1a1a; }
+code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  background: #f0ece4;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.88em;
+}
+
+.meta { margin-bottom: 2em; }
+.meta p { margin: 0.25em 0; }
+
+.divider {
+  border: none;
+  border-top: 1px solid #e0dbd3;
+  margin: 2.5em 0;
+}
+
+.code-block {
+  position: relative;
+  margin: 1em 0;
+}
+.code-block pre {
+  background: #f0ece4;
+  border-radius: 6px;
+  padding: 16px 48px 16px 20px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #37352f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #e4dfd6;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: #555;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.copy-btn:hover { background: #d8d2c8; }
+.copy-btn.copied { color: #2d7a4f; background: #d4edda; }
+
+.callout {
+  background: #f0ece4;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 1em 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.callout.blue { background: #e8f0fb; }
+.callout .icon { font-size: 1.2em; flex-shrink: 0; margin-top: 2px; }
+.callout .body { flex: 1; }
+
+.step-label {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-top: 2em;
+  margin-bottom: 0.3em;
+}
+
+/* File badge */
+.file-badge {
+  display: inline-block;
+  background: #e8f0fb;
+  color: #2c5aa0;
+  border-radius: 4px;
+  padding: 1px 8px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.85em;
+  font-weight: 600;
+  margin: 0 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.92rem;
+}
+th {
+  background: #f0ece4;
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid #ddd8ce;
+}
+td {
+  padding: 8px 12px;
+  border: 1px solid #ddd8ce;
+  vertical-align: top;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<article>
+
+<div class="meta">
+  <p>⏱ <strong>Читать:</strong> ~10 минут &nbsp;|&nbsp; <strong>Делать:</strong> ~20–40 минут</p>
+  <p>🎯 <strong>Результат:</strong> три документа для своего проекта — <span class="file-badge">prd.md</span>, <span class="file-badge">requirements.md</span>, <span class="file-badge">tech-stack.md</span> — готовые к использованию в любом ИИ-инструменте</p>
+  <p>💻 Выполняется на компьютере</p>
+</div>
+
+
+<div class="callout blue">
+  <span class="icon">💡</span>
+  <div class="body">
+    <strong>Три файла, которые мы сделаем:</strong><br>
+    <span class="file-badge">prd.md</span> — Product Requirements Document: описание проекта на одну страницу — что делаем, для кого, зачем, какие ограничения. Без PRD ИИ-агент угадывает контекст и выдаёт generic результат.<br><br>
+    <span class="file-badge">requirements.md</span> — конкретный список фич, разделённый на MVP и Nice-to-have. Без него ИИ сам решает что кодить — и раздувает проект «красивостями» вроде дашбордов и экспорта в PDF.<br><br>
+    <span class="file-badge">tech-stack.md</span> — выбор технологий с обоснованием: почему именно этот фреймворк, эта база, этот хостинг — для твоего конкретного проекта.<br><br>
+    Вместе эти три файла = полноценный контекст для любого ИИ-агента. Скопируй их в Claude, ChatGPT или другую нейросеть — и ИИ делает ровно то, что нужно, а не «что-то похожее».
+  </div>
+</div>
+
+<hr class="divider">
+
+<h2>💗 За что все любят подготовку ТЗ через ИИ</h2>
+<ul>
+  <li>🎯 <strong>ИИ делает то, что нужно</strong> — не «похожее». Разница между «напиши бота» и «вот PRD, вот requirements, вот стек» — это разница между прототипом и рабочим продуктом</li>
+  <li>⏱ <strong>Один диалог — три документа</strong> — не нужно знать, как писать ТЗ. ИИ задаёт правильные вопросы, ты отвечаешь. На выходе — готовая спецификация</li>
+  <li>♻️ <strong>Документы переносятся в любой инструмент</strong> — <span class="file-badge">prd.md</span>, <span class="file-badge">requirements.md</span> и <span class="file-badge">tech-stack.md</span> работают в Claude Code, Cursor, ChatGPT. Один раз подготовил — используешь везде</li>
+  <li>🔍 <strong>Стек выбирает ИИ, а не ты</strong> — не нужно разбираться в технологиях. Даёшь контекст → ИИ предлагает и обосновывает. Остаётся проверить логику, а не учить названия фреймворков</li>
+  <li>💬 <strong>Диалог вместо гадания</strong> — ИИ сам задаёт правильные вопросы. Не нужно знать что включить в ТЗ — достаточно ответить на вопросы</li>
+</ul>
+
+<h2>С этой штукой ты научишься</h2>
+<ul>
+  <li>✅ Собирать полноценную спецификацию проекта (<span class="file-badge">spec.md</span>) — без продакт-менеджера и CTO</li>
+  <li>✅ Создавать контекст, по которому любой ИИ-агент (Claude Code, Cursor, Copilot) делает ровно то, что нужно</li>
+  <li>✅ Проверять рекомендации ИИ вопросами-на-прочность — вместо того чтобы принимать первый ответ на веру</li>
+</ul>
+
+<h2>Тебе понадобится</h2>
+<ul>
+  <li>💻 Компьютер с браузером</li>
+  <li>🧠 Любая LLM — Claude (<a href="https://claude.ai" target="_blank">claude.ai</a>), ChatGPT (<a href="https://chatgpt.com" target="_blank">chatgpt.com</a>). Бесплатного тарифа достаточно</li>
+  <li>💡 Идея проекта — например, из урока 001. Если нет — выбери любую: бот, лендинг, трекер привычек, автоматизация рутины</li>
+</ul>
+
+<hr class="divider">
+
+<h2>💼 Где применить</h2>
+<ul>
+  <li>🚀 <strong>Свой проект</strong> — прежде чем открывать Cursor или Claude Code, потрать 30 минут на spec.md. Сэкономишь часы на переделках</li>
+  <li>👥 <strong>Постановка задачи разработчику</strong> — вместо переписки в мессенджере отправь PRD + requirements. Разработчик сразу понимает что делать</li>
+  <li>🤝 <strong>Согласование с заказчиком</strong> — PRD на одну страницу проще обсуждать, чем 20-страничное ТЗ. Все видят одно и то же</li>
+  <li>💼 <strong>Оценка проекта</strong> — requirements с разделением MVP / Nice-to-have помогает оценить сроки и бюджет ещё до старта разработки</li>
+  <li>📚 <strong>Документация проекта</strong> — spec.md в репозитории объясняет новому участнику за 5 минут: что это, зачем, как устроено</li>
+</ul>
+
+<hr class="divider">
+
+<h2>🪄 Что будем делать</h2>
+<p>Работаем в одном диалоге — семь шагов, каждый следующий опирается на предыдущий. Открой Claude или ChatGPT и не закрывай чат до финального шага.</p>
+
+<!-- Step 1 -->
+<div class="step-label">Шаг 1. Описать идею и пройти калибровку</div>
+<p>Начни с этого промпта. Он использует приём <strong>Role-Adaptive Prompting</strong>: ИИ сначала оценит твой уровень и адаптирует язык, и только потом начнёт задавать вопросы про проект.</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Я хочу создать [опиши свой проект 1-2 предложениями].
+
+Прежде чем что-то предлагать:
+1. Задай мне 3-4 вопроса, чтобы понять мой технический уровень
+   (что я умею, с какими инструментами работал, кодил ли раньше).
+2. После моих ответов — адаптируй язык под мой уровень
+   и задай до 10 вопросов про сам проект: для кого, на каком
+   устройстве, бюджет, сроки, ключевые фичи.
+
+Объясняй термины, если я их не знаю.</pre>
+</div>
+
+<!-- Step 2 -->
+<div class="step-label">Шаг 2. Ответить на вопросы про проект</div>
+<p>ИИ задаст до 10 вопросов. Примерно такие:</p>
+<ul>
+  <li>Для кого это — только для себя или для других?</li>
+  <li>На каком устройстве будет работать — телефон, компьютер, оба?</li>
+  <li>Какой бюджет на хостинг — $0 или готов платить?</li>
+  <li>Когда нужен первый результат?</li>
+  <li>Какие 3–5 главных функций?</li>
+  <li>Есть ли аналоги, на которые ориентируешься?</li>
+</ul>
+<p>Отвечай конкретно. Не «ну, для всех» — а «для себя и жены, с телефона». Не «когда-нибудь» — а «за один вечер». Чем точнее ответы — тем точнее документы на выходе.</p>
+
+<!-- Step 3 -->
+<div class="step-label">Шаг 3. Получить PRD — prd.md</div>
+<p>Попроси ИИ собрать всё в документ. Промпт использует приём <strong>Template-Driven</strong> — ты даёшь шаблон, ИИ заполняет:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>На основе нашего разговора оформи PRD (Product Requirements Document) по шаблону:
+
+# PRD
+
+**Название проекта:**
+**Описание (2-3 предложения):** что это и какую проблему решает
+**Целевая аудитория:** кто будет пользоваться
+**Ключевая проблема:** что не работает сейчас
+**Устройства:** где будет работать (веб/мобайл/десктоп)
+**Бюджет на хостинг:** сколько готов платить в месяц
+**Дедлайн MVP:** когда нужен первый результат</pre>
+</div>
+<p>Проверь результат: все поля заполнены? Описание точно отражает твою идею? Если что-то не так — скажи в чате: «Исправь: [что именно]». Не начинай новый диалог — просто попроси поправить.</p>
+
+<!-- Step 4 -->
+<div class="step-label">Шаг 4. Составить requirements.md</div>
+<p>Теперь — список фич. Используем <strong>Role Prompting</strong>: даём ИИ роль системного аналитика.</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Ты — опытный системный аналитик.
+На основе PRD выше составь список фич в формате:
+
+## MVP (обязательно для первой версии)
+- [фича 1]
+- [фича 2]
+...
+
+## Nice-to-have (добавим потом)
+- [фича 1]
+- [фича 2]
+...
+
+В MVP — только то, без чего проект не решает задачу.
+Всё остальное — в Nice-to-have.</pre>
+</div>
+<div class="callout">
+  <span class="icon">☝️</span>
+  <div class="body">Проверь MVP-список критическим взглядом. ИИ склонен раздувать — добавлять «красивости» вроде «дашборд аналитики» или «экспорт в PDF». Спроси себя: проект решает задачу без этой фичи? Да → перенеси в Nice-to-have.</div>
+</div>
+
+<!-- Step 5 -->
+<div class="step-label">Шаг 5. Получить tech-stack.md</div>
+<p>Последний документ. Снова Role Prompting — теперь роль техлида:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Ты — техлид с 10-летним опытом.
+На основе PRD и списка фич предложи технологический стек.
+
+Для каждой технологии объясни:
+1. Почему именно она для МОЕГО проекта (не «в общем»)
+2. Есть ли бесплатный тариф
+3. Насколько хорошо ИИ (Claude, ChatGPT) умеет писать код на ней
+
+Оформи в таблицу:
+| Компонент | Технология | Почему для моего проекта | Бесплатно? |</pre>
+</div>
+<p>Не пугайся незнакомых названий в таблице. Тебе не нужно понимать что такое Next.js или Supabase — нужно проверить обоснование: «почему именно это для <em>моего</em> проекта?». Если ИИ написал «потому что это популярный фреймворк» — это слабый аргумент. Попроси переформулировать конкретнее.</p>
+
+<!-- Step 6 -->
+<div class="step-label">Шаг 6. Проверить стек вопросами-на-прочность</div>
+<p>Это важный шаг, который большинство пропускает. Попроси ИИ сыграть роль критика:</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>Назови 3 причины, почему предложенный тобой стек может быть
+ПЛОХИМ выбором для моего случая.
+
+Для каждой причины — предложи, как снизить риск
+или какая альтернатива решает проблему.</pre>
+</div>
+<div class="callout">
+  <span class="icon">💡</span>
+  <div class="body">Это называется <strong>Red Teaming</strong> — просить ИИ атаковать собственные рекомендации. Хороший ответ покажет реальные ограничения. Если ИИ отвечает «стек хороший, рисков нет» — надави: «Представь, что ты должен найти хотя бы три слабых места».</div>
+</div>
+
+<!-- Step 7 -->
+<div class="step-label">Шаг 7. Собрать spec.md</div>
+<p>Финальный шаг — соберём все три документа в один файл <span class="file-badge">spec.md</span>. Его удобно положить в корень репозитория.</p>
+<div class="code-block">
+  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  <pre>На основе нашего диалога создай файл spec.md в корне проекта.
+Включи в него три секции:
+
+1. PRD — описание проекта (из сообщения выше)
+2. Requirements — MVP и Nice-to-have (из сообщения выше)
+3. Tech Stack — таблица с обоснованиями (из сообщения выше)
+
+Формат: markdown. Каждая секция — заголовок H2.
+Не добавляй ничего от себя — только то, что мы обсудили.</pre>
+</div>
+<p>Скопируй результат в файл <span class="file-badge">spec.md</span> в папку своего проекта. Теперь этот файл можно передать любому ИИ-агенту в начале разговора — и он сразу поймёт контекст без лишних объяснений.</p>
+
+<hr class="divider">
+
+<h2>Что ждём в отчёте</h2>
+<ul>
+  <li>📄 Содержимое <span class="file-badge">prd.md</span> — или скриншот</li>
+  <li>📋 Список MVP-фич из <span class="file-badge">requirements.md</span> — сколько попало в MVP, сколько в Nice-to-have</li>
+  <li>🔧 Главные технологии из <span class="file-badge">tech-stack.md</span> — и почему ИИ выбрал именно их</li>
+  <li>⚠️ Самый неожиданный риск из шага 6 — что ИИ нашёл при Red Teaming</li>
+  <li>🧠 Главный инсайт: что изменилось в понимании проекта после этого диалога?</li>
+  <li>⏱ Сколько времени заняло задание?</li>
+</ul>
+
+<hr class="divider">
+
+<h2>⭐ Задание со звёздочкой</h2>
+<ul>
+  <li><strong>Используй spec.md в деле</strong> — открой Claude Code или Cursor, вставь содержимое <span class="file-badge">spec.md</span> в начало первого сообщения. Сравни: насколько точнее результат по сравнению с обычным «сделай мне X»</li>
+  <li><strong>Добавь CLAUDE.md</strong> — четвёртый документ: инструкция для ИИ-агента как с тобой работать. Попроси ИИ создать его на основе spec.md и своих предпочтений</li>
+  <li><strong>Сравни двух ИИ</strong> — пройди шаги 3–5 в Claude и ChatGPT. Посмотри: PRD совпадает? Стек тот же? Если нет — разберись почему и выбери лучший вариант</li>
+  <li><strong>Обнови spec.md по ходу работы</strong> — начни кодить, столкнись с первой проблемой, обнови одну секцию в spec.md. Посмотри как живой документ помогает не сбиться с курса</li>
+</ul>
+
+<hr class="divider">
+
+<h2>🧼 Хозяйке на заметку</h2>
+<ul>
+  <li><strong>Один диалог — один проект</strong> — если переключаешься на другую идею, начни новый диалог. Чистый чат = точнее результат</li>
+  <li><strong>Разные LLM для разных этапов</strong> — PRD пиши в Claude (хорошо следует шаблонам), tech stack research — в ChatGPT Deep Research или Perplexity (свежие данные по технологиям). Это не «измена», а профессиональный подход</li>
+  <li><strong><span class="file-badge">spec.md</span> — живой документ</strong> — начали кодить, выяснилось что Supabase слишком сложный? Обнови одну секцию в spec.md и продолжай. Не нужно переписывать всё с нуля</li>
+  <li><strong>Не загружай конфиденциальные данные</strong> — для рабочего проекта замени реальные имена и финансы на условные: «Клиент А», «бюджет ~N ₽»</li>
+  <li><strong>Стек зависит от того, кто будет кодить</strong> — для вайб-кодинга нужен стек, в котором ИИ хорошо пишет код. Для найма разработчика — стек, в котором проще найти специалиста. Это разные приоритеты</li>
+  <li><strong>MVP-критерий</strong> — если проект решает главную задачу без этой фичи → она в Nice-to-have. Применяй этот фильтр жёстко: MVP должен умещаться в один вечер</li>
+</ul>
+
+<hr class="divider">
+
+<h2>🌀 Альтернативы</h2>
+<ul>
+  <li><strong>ChatGPT</strong> — <a href="https://chatgpt.com" target="_blank">chatgpt.com</a> — мультимодальный, самый популярный. Deep Research даёт доступ к свежим данным — отлично для исследования стека</li>
+  <li><strong>Gemini</strong> — <a href="https://gemini.google.com" target="_blank">gemini.google.com</a> — бесплатный, интегрирован с Google Docs/Sheets. Удобно если проектная документация уже в Google</li>
+  <li><strong>Perplexity</strong> — <a href="https://perplexity.ai" target="_blank">perplexity.ai</a> — поисковый ИИ с актуальными данными. Отлично для шага 5: «какой стек популярен для этого типа проекта прямо сейчас»</li>
+  <li><strong>Linear / Notion AI</strong> — если хочешь сразу перенести requirements в систему управления задачами с ИИ-помощью по приоритизации</li>
+</ul>
+
+<hr class="divider">
+
+<h2>📖 Словарик</h2>
+<ul>
+  <li><strong>PRD (Product Requirements Document)</strong> — документ на одну страницу: что строим, для кого, зачем, какие ограничения. Отвечает на вопрос «что» — не «как»</li>
+  <li><strong>MVP (Minimum Viable Product)</strong> — минимально рабочая версия: только то, без чего продукт не решает задачу. Всё остальное — следующие итерации</li>
+  <li><strong>Nice-to-have</strong> — фичи, которые улучшат продукт, но не критичны для первой версии. Попадают в бэклог и реализуются после MVP</li>
+  <li><strong>Tech stack (технологический стек)</strong> — набор технологий, которые используются в проекте: язык, фреймворк, база данных, хостинг. Выбирается под задачу, а не «потому что популярно»</li>
+  <li><strong>spec.md</strong> — единый файл-спецификация в корне репозитория: PRD + requirements + tech stack. Контекст для любого ИИ-агента и нового участника команды</li>
+  <li><strong>Role Prompting</strong> — приём: назначить ИИ конкретную роль («ты — техлид», «ты — системный аналитик») перед запросом. Улучшает качество ответа: ИИ отвечает с позиции этой роли, а не обобщённо</li>
+  <li><strong>Red Teaming</strong> — просить ИИ критиковать собственные рекомендации. Помогает найти слабые места до того, как они проявятся в разработке</li>
+  <li><strong>Template-Driven Prompting</strong> — давать ИИ шаблон с пустыми полями и просить заполнить. Гарантирует нужный формат и не даёт ИИ «уйти в сторону»</li>
+</ul>
+
+</article>
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

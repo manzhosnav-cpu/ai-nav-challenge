@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>008 — Задание: MCP-сервер для Яндекс.Диска</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #5A5A5A;
+    --accent: #E8590C;
+    --accent-light: #FFF4ED;
+    --border: #E8E5E0;
+    --code-bg: #F5F3EF;
+    --step-bg: #F0EDE8;
+    --success: #2B8A3E;
+    --warn: #E67700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .header .time-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .header .goal {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 640px;
+  }
+
+  .header .result-box {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+  }
+
+  .result-box em { font-style: italic; color: var(--accent); }
+
+  /* Sections */
+  section {
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 24px 0 12px;
+  }
+
+  p { margin-bottom: 14px; }
+
+  /* Lists */
+  .prereq-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .prereq-list li {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  .prereq-list li strong { color: var(--text); }
+
+  ol.steps {
+    list-style: none;
+    padding: 0;
+    counter-reset: step-counter;
+  }
+
+  ol.steps > li {
+    counter-increment: step-counter;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 6px;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  ol.steps > li::before {
+    content: counter(step-counter);
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 26px;
+    height: 26px;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Code blocks */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #1E1E1E;
+    color: #D4D4D4;
+    padding: 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #aaa;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  /* Prompt block */
+  .prompt-block {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .prompt-block::before {
+    content: 'ПРОМПТ — скопируйте целиком';
+    display: block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 12px;
+    border-radius: 4px;
+    position: absolute;
+    top: -12px;
+    left: 20px;
+  }
+
+  .prompt-block pre {
+    background: var(--code-bg);
+    color: var(--text);
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Callouts */
+  .callout {
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+
+  .callout-warn {
+    background: #FFF9DB;
+    border-left: 4px solid var(--warn);
+  }
+
+  .callout-info {
+    background: #E7F5FF;
+    border-left: 4px solid #1C7ED6;
+  }
+
+  .callout-success {
+    background: #EBFBEE;
+    border-left: 4px solid var(--success);
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    padding: 0;
+  }
+
+  .checklist li {
+    padding: 10px 16px 10px 44px;
+    margin-bottom: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    position: relative;
+    font-size: 0.95rem;
+  }
+
+  .checklist li::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .checklist li.bonus { opacity: 0.7; }
+  .checklist li.bonus::after {
+    content: 'бонус';
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+
+  /* FAQ */
+  details {
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '▸ '; color: var(--accent); }
+  details[open] summary::before { content: '▾ '; }
+
+  details .answer {
+    padding: 0 18px 14px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  /* Learnings */
+  .learnings {
+    list-style: none;
+    padding: 0;
+  }
+
+  .learnings li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+
+  .learnings li:last-child { border-bottom: none; }
+  .learnings li strong { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .container { padding: 32px 16px 60px; }
+    .header h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.3rem; }
+    pre { font-size: 0.78rem; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <span class="time-badge">⏱ 40–60 минут</span>
+  <h1>Создаём свой MCP-сервер для&nbsp;Яндекс.Диска</h1>
+  <p class="goal">Научиться работать с MCP (Model Context Protocol) — стандартом, который позволяет AI-ассистентам подключаться к внешним инструментам и данным. Вы создадите MCP-сервер, который даст Claude доступ к вашему Яндекс.Диску: поиск файлов, чтение документов, AI-саммари.</p>
+  <div class="result-box">
+    <strong>Результат:</strong> вы пишете в Claude Desktop <em>«Составь дайджест изменений в папке /Проекты за неделю»</em> — и получаете готовый ответ, основанный на реальных файлах с вашего Диска.
+  </div>
+</div>
+
+<!-- PREREQUISITES -->
+<section>
+  <h2>Что вам понадобится</h2>
+  <ul class="prereq-list">
+    <li><strong>Claude Desktop</strong> — скачайте с <a href="https://claude.ai/download">claude.ai/download</a> (бесплатный аккаунт работает с MCP)</li>
+    <li><strong>Python 3.10+</strong> — проверьте в PowerShell: <code>python --version</code>. Если не установлен, скачайте с <a href="https://www.python.org/downloads/">python.org/downloads</a>. При установке <strong>обязательно отметьте «Add Python to PATH»</strong></li>
+    <li><strong>uv</strong> (менеджер пакетов) — проверьте: <code>uv --version</code>. Если не установлен, выполните в PowerShell:<br><code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></li>
+    <li><strong>Аккаунт Яндекса</strong> с файлами на Яндекс.Диске</li>
+    <li><strong>API-ключ OpenAI</strong> (для саммаризации) — если нет, базовые функции работают и без него</li>
+  </ul>
+</section>
+
+<!-- STEP 1 -->
+<section>
+  <h2>Шаг 1. Получите OAuth-токен Яндекс.Диска</h2>
+  <ol class="steps">
+    <li>Откройте <a href="https://oauth.yandex.ru/client/new">oauth.yandex.ru/client/new</a></li>
+    <li>Появится окно «Какое приложение хотите создать?» — выберите <strong>«Для авторизации пользователей»</strong></li>
+    <li>Может появиться окно «Пройдите верификацию через Госуслуги» — <strong>просто закройте его</strong> (крестик), верификация не обязательна</li>
+    <li>Шаг 1 из 4 — <strong>Описание сервиса</strong>: название — любое (например, <code>MCP Disk</code>), <strong>иконка — обязательна</strong> (загрузите любую картинку)</li>
+    <li>Шаг 2 из 4 — <strong>Платформы</strong>: отметьте <strong>Веб-сервисы</strong>, в поле <strong>Redirect URI</strong> впишите: <code>https://oauth.yandex.ru/verification_code</code> и нажмите <strong>+</strong>. Поле Suggest Hostname оставьте пустым</li>
+    <li>Шаг 3 из 4 — <strong>Права доступа</strong>: в основном списке ничего не отмечайте. В секции <strong>Дополнительные</strong> начните вводить <code>disk</code> — появится подсказка <strong>«Чтение всего Диска» (cloud_api:disk.read)</strong> — выберите её</li>
+    <li>Шаг 4 из 4 — проверьте и нажмите <strong>Создать приложение</strong>. Снова может появиться окно про Госуслуги — <strong>закройте крестиком</strong></li>
+    <li>Скопируйте <strong>ID приложения</strong> (ClientID)</li>
+    <li>Откройте в браузере ссылку (подставив свой ClientID):</li>
+  </ol>
+
+  <pre><code>https://oauth.yandex.ru/authorize?response_type=token&client_id=ВАШ_CLIENT_ID</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+  <ol class="steps" start="10">
+    <li>Появится предупреждение «Сервис ещё не верифицирован» — это нормально, нажмите <strong>Продолжить</strong></li>
+    <li>Авторизуйтесь — на странице по центру появится ваш токен (поле <code>access_token</code>)</li>
+    <li>Скопируйте токен и сохраните — он понадобится далее</li>
+  </ol>
+</section>
+
+<!-- STEP 2 -->
+<section>
+  <h2>Шаг 2. Попросите Claude сгенерировать проект</h2>
+  <p>Откройте <a href="https://claude.ai">claude.ai</a> <strong>в браузере</strong> (не в Claude Desktop!) и вставьте промпт ниже. Только в браузерной версии Claude создаёт артефакты с кнопкой скачивания.</p>
+
+  <div class="callout callout-info">Если у вас macOS или Linux — замените «Windows 11» на вашу ОС.</div>
+
+  <div class="prompt-block">
+    <pre><code>Создай MCP-сервер на Python для интеграции с Яндекс.Диском. Сервер должен позволять AI-клиентам (Claude Desktop) работать с файлами на Диске пользователя.
+
+Моя ОС: Windows 11. Все пути, команды и примеры конфигов — под Windows (PowerShell).
+
+Технические требования:
+- Фреймворк: официальный MCP Python SDK (пакет `mcp`, класс FastMCP из `mcp.server.fastmcp`). Инициализация сервера ТОЛЬКО так: `mcp = FastMCP("Yandex Disk Assistant")` — без параметров description, instructions и т.п. (они не поддерживаются во всех версиях SDK)
+- HTTP-клиент: httpx (асинхронный)
+- Конфигурация через переменные окружения: YANDEX_OAUTH_TOKEN, OPENAI_API_KEY, OPENAI_MODEL
+- Яндекс.Диск REST API: базовый URL https://cloud-api.yandex.net/v1/disk, авторизация через заголовок "Authorization: OAuth {token}"
+
+Инструменты MCP-сервера (6 штук):
+
+1. list_folder(path, limit, sort) — содержимое папки на Диске. Параметры: path (по умолчанию "/"), limit (до 100), sort (по умолчанию "-modified"). Использует GET /resources с параметром path="disk:{path}".
+
+2. search_files(query, media_type, limit) — поиск файлов по имени. Получает все файлы через GET /resources/files, фильтрует по вхождению query в имя файла (регистронезависимо).
+
+3. get_recent_changes(path, days, limit) — файлы, изменённые за N дней. Использует GET /resources/last-uploaded, фильтрует по дате модификации и по пути (startswith "disk:{path}").
+
+4. read_document(path, max_chars) — скачивает файл и извлекает текст. Скачивание двухэтапное: сначала GET /resources/download → получаем href → скачиваем по этому URL. Извлечение текста по расширению: .txt/.md/.csv/.json — встроенными средствами, .docx — через python-docx, .xlsx — через openpyxl, .pdf — через PyMuPDF (fitz). При отсутствии библиотеки — возвращать понятное сообщение об ошибке с командой pip install.
+
+5. summarize_document(path, language) — скачивает документ, извлекает текст, отправляет в OpenAI API (POST https://api.openai.com/v1/chat/completions) для создания структурированного саммари.
+
+6. weekly_digest(path, days) — собирает файлы, изменённые за N дней в указанной папке, скачивает содержимое (макс 5 файлов, макс 5000 символов каждый), отправляет всё в OpenAI для генерации дайджеста изменений на русском языке.
+
+Каждый файл создай как отдельный code artifact (не в блоке кода в чате, а именно как artifact с возможностью скачивания). Создай 2 артефакта:
+
+1. server.py — основной файл сервера со всем кодом
+2. pyproject.toml — используй ТОЧНО такую структуру (это скрипт, не пакет). Содержимое pyproject.toml:
+
+   [project]
+   name = "yadisk-mcp-server"
+   version = "0.1.0"
+   requires-python = ">=3.10"
+   dependencies = ["mcp>=1.0.0", "httpx>=0.27.0", "python-docx>=1.1.0", "openpyxl>=3.1.0", "pymupdf>=1.24.0"]
+
+   [build-system]
+   requires = ["hatchling"]
+   build-backend = "hatchling.build"
+
+   [tool.hatch.build.targets.wheel]
+   packages = ["."]</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section>
+  <h2>Шаг 3. Скачайте файлы проекта</h2>
+
+  <div class="callout callout-info"><strong>Если артефакты не появились:</strong> откройте claude.ai → Settings (⚙️) → убедитесь, что <strong>Artifacts</strong> включены. Начните новый чат и вставьте промпт заново.</div>
+
+  <p>Claude создаст два артефакта в правой панели — у каждого будет кнопка скачивания (иконка ↓). Скачайте оба файла в одну папку:</p>
+
+  <pre><code>C:\Users\ВашеИмя\yadisk-mcp-server\
+├── server.py
+└── pyproject.toml</code></pre>
+
+  <div class="callout callout-warn"><strong>Если артефакты всё равно не появляются:</strong> попросите Claude: <em>«Выведи содержимое каждого файла в блоке кода, я скопирую вручную»</em>. Создайте файлы в Notepad++ или VS Code.</div>
+
+  <p>Установите зависимости (откройте PowerShell):</p>
+  <pre><code>cd C:\Users\ВашеИмя\yadisk-mcp-server
+uv sync</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+</section>
+
+<!-- STEP 4 -->
+<section>
+  <h2>Шаг 4. Подключите к Claude Desktop</h2>
+
+  <ol class="steps">
+    <li>Откройте Claude Desktop → <strong>☰</strong> (три полоски, верхний левый угол) → <strong>File</strong> → <strong>Settings</strong> → <strong>Developer</strong> → <strong>Edit Config</strong></li>
+    <li>Откроется файл <code>claude_desktop_config.json</code>. Скорее всего в нём уже есть содержимое (секция <code>"preferences"</code>). Нужно <strong>добавить</strong> секцию <code>"mcpServers"</code> внутрь существующего JSON-объекта. Пример — если файл выглядит так:</li>
+  </ol>
+
+  <pre><code>{
+  "preferences": {
+    "coworkWebSearchEnabled": true
+  }
+}</code></pre>
+
+  <p>то после редактирования он должен выглядеть так (добавляем запятую после <code>preferences</code> и вставляем <code>mcpServers</code>):</p>
+
+  <pre><code>{
+  "preferences": {
+    "coworkWebSearchEnabled": true
+  },
+  "mcpServers": {
+    "yadisk": {
+      "command": "uv",
+      "args": ["--directory", "C:\\Users\\ВашеИмя\\yadisk-mcp-server", "run", "server.py"],
+      "env": {
+        "YANDEX_OAUTH_TOKEN": "ваш_токен_яндекса",
+        "OPENAI_API_KEY": "sk-ваш_ключ_openai"
+      }
+    }
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+  <div class="callout callout-warn">
+    <strong>Замените:</strong><br>
+    • <code>C:\\Users\\ВашеИмя\\yadisk-mcp-server</code> → реальный путь к вашей папке (двойные обратные слэши!)<br>
+    • <code>ваш_токен_яндекса</code> → OAuth-токен из Шага 1<br>
+    • <code>sk-ваш_ключ_openai</code> → ваш API-ключ OpenAI (если нет — удалите строку <code>"OPENAI_API_KEY"</code> целиком)<br><br>
+    ⚠️ В файле должен быть ровно один JSON-объект <code>{ }</code>. Не вставляйте второй объект рядом.
+  </div>
+
+  <ol class="steps" start="3">
+    <li>Сохраните файл и <strong>полностью закройте Claude Desktop</strong>: правой кнопкой по иконке Claude в системном трее (рядом с часами) → <strong>Quit</strong>. Просто нажать крестик недостаточно — приложение останется в фоне. После Quit запустите заново</li>
+    <li>Убедитесь, что сервер подключился: <strong>☰ → File → Settings → Developer</strong> — в разделе <strong>Local MCP servers</strong> должен появиться <strong>yadisk</strong> со статусом <strong style="color: #1C7ED6;">running</strong></li>
+  </ol>
+</section>
+
+<!-- STEP 5 -->
+<section>
+  <h2>Шаг 5. Проверьте работу</h2>
+
+  <div class="callout callout-success">При первом использовании каждого инструмента Claude спросит разрешение. Нажмите <strong>Allow for This Chat</strong> или <strong>Always Allow</strong>.</div>
+
+  <p>Попробуйте написать в чате Claude Desktop:</p>
+  <ol class="steps">
+    <li><em>«Покажи содержимое моего Яндекс.Диска»</em></li>
+    <li><em>«Найди файлы со словом "отчёт"»</em></li>
+    <li><em>«Прочитай документ /путь/к/вашему/файлу.docx»</em></li>
+    <li><em>«Что изменилось на Диске за последнюю неделю?»</em></li>
+    <li><em>«Сделай саммари документа /путь/к/файлу.docx»</em> (требуется OpenAI ключ)</li>
+  </ol>
+</section>
+
+<!-- CRITERIA -->
+<section>
+  <h2>Критерии выполнения</h2>
+  <ul class="checklist">
+    <li>OAuth-токен Яндекс.Диска получен</li>
+    <li>Проект развёрнут, <code>uv sync</code> прошёл без ошибок</li>
+    <li>В Claude Desktop → Developer → Local MCP servers сервер <strong>yadisk</strong> имеет статус <strong>running</strong></li>
+    <li>Команда <code>list_folder</code> работает (видите свои файлы)</li>
+    <li>Команда <code>read_document</code> работает (Claude читает содержимое файла)</li>
+    <li class="bonus"><code>summarize_document</code> или <code>weekly_digest</code> работает через OpenAI</li>
+  </ul>
+</section>
+
+<!-- LEARNINGS -->
+<section>
+  <h2>Что вы узнали</h2>
+  <ul class="learnings">
+    <li><strong>Что такое MCP</strong> — стандартный протокол для подключения AI к внешним данным</li>
+    <li><strong>Как LLM работает с инструментами</strong> — Claude вызывает tools, сервер выполняет, результат возвращается в чат</li>
+    <li><strong>Зачем нужен MCP-сервер</strong> — он скрывает сложность (OAuth, двухэтапное скачивание, парсинг бинарных форматов) за простым интерфейсом</li>
+    <li><strong>Как правильно формулировать промпт</strong> — один точный запрос → готовый проект</li>
+    <li><strong>Как подключать MCP к Claude Desktop</strong> — конфигурация через JSON</li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section>
+  <h2>FAQ</h2>
+  <details>
+    <summary>У меня нет OpenAI API-ключа, что делать?</summary>
+    <div class="answer">Инструменты <code>list_folder</code>, <code>search_files</code>, <code>get_recent_changes</code> и <code>read_document</code> работают без OpenAI. Только <code>summarize_document</code> и <code>weekly_digest</code> требуют ключ.</div>
+  </details>
+  <details>
+    <summary>Claude сгенерировал код, но он не работает. Что делать?</summary>
+    <div class="answer">Скопируйте ошибку из терминала и отправьте Claude с просьбой исправить. Это нормальная итерация — AI не всегда выдаёт идеальный код с первого раза.</div>
+  </details>
+  <details>
+    <summary>Можно ли использовать VS Code вместо Claude Desktop?</summary>
+    <div class="answer">Да. VS Code с расширением Continue или Copilot (Agent mode) тоже поддерживает MCP. Конфиг в <code>.vscode/mcp.json</code>.</div>
+  </details>
+  <details>
+    <summary>Токен Яндекса истёк, что делать?</summary>
+    <div class="answer">Повторите шаг 1, пункты 9–12 — получите новый токен (выдаётся на 1 год).</div>
+  </details>
+  <details>
+    <summary>У меня Linux, Claude Desktop не работает.</summary>
+    <div class="answer">Используйте Claude Code (CLI): <code>claude mcp add yadisk -- uv --directory /путь/к/проекту run server.py</code></div>
+  </details>
+</section>
+
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('pre');
+  const code = pre.querySelector('code');
+  navigator.clipboard.writeText(code.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>006 — 🎙 Голос вместо клавиатуры — ускорь набор текста в 3 раза</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --text: #2a2a2a;
+    --muted: #6b6b6b;
+    --accent: #c8956d;
+    --accent-soft: #f3e8db;
+    --border: #e8e0d3;
+    --code-bg: #f0ebe1;
+    --callout-bg: #f3ede0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 17px;
+    padding: 32px 16px 80px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 30px; margin: 36px 0 16px; line-height: 1.25; }
+  h2 { font-size: 24px; margin: 32px 0 12px; line-height: 1.3; }
+  h3 { font-size: 19px; margin: 24px 0 10px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+  a:hover { border-bottom-color: var(--accent); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+  strong { color: #1a1a1a; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  .meta { color: var(--muted); font-size: 15px; }
+  .toc {
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 20px 0 28px;
+  }
+  .toc ul { padding-left: 20px; margin: 4px 0; }
+  .toc a { border-bottom: none; }
+  .toc a:hover { text-decoration: underline; }
+  .callout {
+    background: var(--callout-bg);
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 18px 0;
+  }
+  .codeblock {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--accent-soft); font-weight: 600; }
+  .highlight { background: var(--accent-soft); padding: 2px 4px; border-radius: 3px; }
+  .img-caption {
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
+    margin: 8px 0 18px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>🎙 Голос вместо клавиатуры — ускорь набор текста в 3 раза</h1>
+
+<p class="meta">⏱️ Время: 5–10 минут</p>
+<p class="meta">📱💻 Доступно с телефона и компьютера</p>
+<p class="meta">🎯 Результат: диктуешь текст голосом — он появляется в любом приложении: чат, почта, заметки, промпт для нейросети. Без «эээ», с пунктуацией, быстрее, чем печатать.</p>
+
+<div class="toc">
+  <strong>Содержание</strong>
+  <ul>
+    <li><a href="#love">💗 За что все любят голосовой ввод</a></li>
+    <li><a href="#skills">С этой штукой ты научишься</a></li>
+    <li><a href="#need">Тебе понадобится</a></li>
+    <li><a href="#ideas">🎯 10 идей: где пригодится голосовой ввод</a></li>
+    <li><a href="#do">🪄 Что будем делать</a>
+      <ul>
+        <li><a href="#why">Зачем отдельная штука, когда есть стандартный голосовой ввод?</a></li>
+        <li><a href="#step1">Шаг 1. Установить WisprFlow</a></li>
+        <li><a href="#step2">Шаг 2. Попробовать в деле</a></li>
+        <li><a href="#step3">Шаг 3. Проверить историю надиктовок</a></li>
+      </ul>
+    </li>
+    <li><a href="#report">Что ждём в отчёте</a></li>
+    <li><a href="#star">⭐ Задание со звёздочкой</a></li>
+    <li><a href="#price">💰 Сколько стоило раньше и сколько сейчас</a></li>
+    <li><a href="#tips">🧼 Хозяйке на заметку</a></li>
+    <li><a href="#alt">🌀 Альтернативы и как выбрать</a></li>
+  </ul>
+</div>
+
+<hr>
+
+<h1 id="love">💗 За что все любят голосовой ввод</h1>
+
+<p>⚡ <strong>Скорость x3</strong> — средняя скорость печати ~40 слов/мин, диктовка — 120–140. Промпт для DeepSeek, сообщение в Yandex Messenger, письмо коллеге — всё втрое быстрее.</p>
+
+<p>🧹 <strong>Чистый текст без мусора</strong> — паузы, «эээ», «ну», повторы — всё вычищено. На выходе грамотный текст с пунктуацией, готовый к отправке.</p>
+
+<p>🧠 <strong>Умная адаптация под контекст</strong> — если курсор стоит в почтовом клиенте, текст оформлен как письмо. В мессенджере — короче и разговорнее. Приложение подстраивается под то, где ты пишешь.</p>
+
+<p>🤝 <strong>История всех диктовок</strong> — каждая надиктовка сохраняется в приложении. Наговорил идею утром в Yandex Messenger — вечером открыл историю, скопировал в документ.</p>
+
+<p>📱 <strong>Работает в любом приложении</strong> — даже там, где нет кнопки с микрофоном. Зажал хоткей — говоришь — отпустил — текст на месте.</p>
+
+<hr>
+
+<h1 id="skills">С этой штукой ты научишься</h1>
+<p>✅ Настроить голосовой ввод, который работает поверх любого приложения на компьютере и телефоне.</p>
+<p>✅ Диктовать текст голосом быстрее, чем печатая — для сообщений, промптов, заметок и писем.</p>
+<p>✅ Переиспользовать историю надиктовок: черновики, идеи, описания задач — всё сохраняется.</p>
+
+<hr>
+
+<h1 id="need">Тебе понадобится</h1>
+<p>💻📱 Компьютер (Mac или Windows) и/или телефон (iPhone; для Android — альтернатива в конце урока).</p>
+<p>🎙 Встроенный микрофон или гарнитура — подойдёт любой.</p>
+<div class="callout">
+  ⚠️ <strong>Про безопасность:</strong> WisprFlow отправляет аудио на сервер для расшифровки. Не диктуй пароли, API-ключи, логины от рабочих систем и другую конфиденциальную информацию — вводи их только с клавиатуры. Для приватности есть локальные альтернативы (в конце урока).
+</div>
+
+<hr>
+
+<h1 id="ideas">🎯 10 идей: где пригодится голосовой ввод</h1>
+<p>🗣 <strong>Промпты для нейросети</strong> — описываешь задачу DeepSeek или ChatGPT голосом: «проанализируй этот текст и выдели ключевые тезисы» — 5 секунд вместо 30.</p>
+<p>💬 <strong>Длинные сообщения в чатах</strong> — в Yandex Messenger, Slack, рабочих чатах: диктуешь мысль целиком, получаешь чистый текст без «ну» и «короче».</p>
+<p>📧 <strong>Письма и ответы</strong> — «Привет, спасибо за фидбек, поправил настройку в дашборде, проверь, пожалуйста» — наговорил, отправил.</p>
+<p>📝 <strong>Черновики постов и статей</strong> — думаешь вслух, WisprFlow фиксирует и структурирует. Потом копируешь в документ и дорабатываешь.</p>
+<p>💡 <strong>Брейншторм идей</strong> — наговариваешь поток мыслей, не отвлекаясь на набор. Идеи приходят быстрее, когда не думаешь о клавиатуре.</p>
+<p>📋 <strong>Заметки со встреч</strong> — по ходу созвона диктуешь ключевые тезисы. Потом отправляешь в DeepSeek: «оформи в протокол встречи».</p>
+<p>📄 <strong>Описание задач</strong> — «нужно настроить дашборд с тремя вкладками и автоматическим обновлением данных» — наговорил ТЗ за 15 секунд.</p>
+<p>🌐 <strong>Перевод на лету</strong> — говоришь: «переведи на английский: сколько сейчас времени?» — WisprFlow вставляет «What time is it now?».</p>
+<p>📓 <strong>Дневник и рефлексия</strong> — вечером диктуешь что сделал за день. Быстрее, чем писать, и ничего не забудешь.</p>
+<p>🔍 <strong>Поисковые запросы</strong> — диктуешь длинный запрос в Яндекс или Stack Overflow вместо набора.</p>
+
+<hr>
+
+<h1 id="do">🪄 Что будем делать</h1>
+<p>Установим WisprFlow на компьютер и/или телефон, настроим хоткей и попробуем надиктовать текст в реальном приложении.</p>
+
+<h3 id="why">Зачем отдельная штука, когда есть стандартный голосовой ввод?</h3>
+<p>Стандартная диктовка (Siri, Яндекс) выдаёт сырой текст: без пунктуации, с мусорными словами, без форматирования. WisprFlow и аналоги используют нейросеть для «чистки» — на выходе готовый текст, который не стыдно отправить.</p>
+
+<h2 id="step1">Шаг 1. Установить WisprFlow</h2>
+<p>Заходим на <a href="https://wisprflow.ai/" target="_blank" rel="noopener noreferrer">https://wisprflow.ai/</a> — сайт открывается из РФ без VPN.</p>
+
+<h3>💻 На компьютере</h3>
+<ol>
+  <li>Скачиваем и устанавливаем</li>
+  <li>Даём доступ к микрофону</li>
+  <li>Проходим короткий онбординг (приложение покажет)</li>
+  <li>Логинимся через Google или по почте</li>
+  <li>Запоминаем хоткей: на Mac — <code>Fn</code> (наконец-то польза от кнопки!), на Windows — настраивается в приложении</li>
+</ol>
+
+<h3>📱 На телефоне (iPhone)</h3>
+<ol>
+  <li>Устанавливаем из App Store</li>
+  <li>Даём доступ к микрофону</li>
+  <li>Проходим онбординг, логинимся</li>
+  <li>Видим, что установилась специальная клавиатура для ввода помимо приложения</li>
+</ol>
+
+<div class="callout">
+  ☝️ Если у тебя Android — WisprFlow пока недоступен. Установи альтернативу: Яндекс.Клавиатура <a href="https://yandex.ru/project/keyboard/main" target="_blank" rel="noopener noreferrer">https://yandex.ru/project/keyboard/main</a> или другие варианты из конца урока.
+</div>
+
+<h2 id="step2">Шаг 2. Попробовать в деле</h2>
+<ol>
+  <li>Открой любое приложение — мессенджер, заметки, почту или чат с нейросетью</li>
+  <li>Зажми хоткей (на Mac — <code>Fn</code>) и наговори:</li>
+</ol>
+
+<div class="codeblock">
+  <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+  <span>Хочу написать пост о том, как нейросеть экономит мне время каждый день. Начинается с того, что я теперь всё надиктовываю голосом вместо печатания.</span>
+</div>
+
+<ol start="3">
+  <li>Отпусти хоткей — текст появится в поле ввода. Обрати внимание: WisprFlow убрал паузы и мусорные слова, расставил знаки препинания.</li>
+  <li>Попробуй в разных приложениях — Yandex Messenger, почта, DeepSeek — и заметь, как стиль текста адаптируется под контекст.</li>
+</ol>
+
+<h2 id="step3">Шаг 3. Проверить историю надиктовок</h2>
+<ol>
+  <li>Открой WisprFlow (иконка в меню-баре на Mac или приложение на телефоне)</li>
+  <li>Перейди в <strong>History</strong> — там все твои диктовки</li>
+  <li>Любую запись можно скопировать и вставить куда угодно</li>
+</ol>
+<p>Это как лента голосовых мыслей, превращённых в текст. Удобно для переиспользования: наговорил идею утром в Yandex Messenger — вечером скопировал в документ.</p>
+
+<hr>
+
+<h1 id="report">Что ждём в отчёте</h1>
+<p>🗣 Наговори текст отчёта голосом — прямо через WisprFlow.</p>
+<p>📸 Приложи скриншот истории заметок в WisprFlow.</p>
+<p>💡 1–2 инсайта: в каких ситуациях голосовой ввод оказался быстрее клавиатуры?</p>
+<p>⏱️ Сколько заняла установка? Были ли сложности?</p>
+
+<hr>
+
+<h1 id="star">⭐ Задание со звёздочкой</h1>
+<ol>
+  <li><strong>Локальная альтернатива</strong> — если беспокоит приватность (например, диктуешь куски ТЗ или внутренней переписки), поставь Pipit <a href="https://www.pipitvoice.com/" target="_blank" rel="noopener noreferrer">https://www.pipitvoice.com/</a> (бесплатно, Parakeet) или Handy <a href="https://handy.computer/" target="_blank" rel="noopener noreferrer">https://handy.computer/</a> (open-source, Whisper). Сравни качество расшифровки с WisprFlow — разница есть, но для промптов хватает.</li>
+  <li><strong>Весь диалог с нейросетью голосом</strong> — открой DeepSeek или ChatGPT и проведи полноценный диалог, не прикасаясь к клавиатуре. Промпт голосом, уточнения голосом, итерации голосом.</li>
+  <li><strong>Голосовой черновик поста</strong> — надиктуй черновик поста для своего блога или канала целиком. Потом отправь в DeepSeek: «отредактируй этот черновик, сохрани стиль, убери повторы».</li>
+  <li><strong>Сравни качество</strong> — надиктуй один и тот же текст через WisprFlow и через стандартную диктовку (Siri / Яндекс). Сравни: пунктуация, форматирование, чистота текста.</li>
+</ol>
+
+<hr>
+
+<h1 id="price">💰 Сколько стоило раньше и сколько сейчас</h1>
+<p>Раньше для быстрого набора текста нужен был либо навык слепой печати (месяцы тренировок), либо платный сервис транскрибации.</p>
+
+<table>
+  <thead>
+    <tr><th>Способ</th><th>Цена</th><th>Срок</th><th>Подводные камни</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Курсы слепой печати</td><td>3 000–10 000 ₽</td><td>1–3 месяца</td><td>Результат не мгновенный, нужна дисциплина</td></tr>
+    <tr><td>Профессиональная транскрибация</td><td>500–1 500 ₽/час</td><td>1–2 дня</td><td>Ручная работа, задержки</td></tr>
+    <tr><td>Стандартная диктовка (Siri / Яндекс)</td><td>0 ₽</td><td>Сразу</td><td>Без пунктуации, мусорные слова, нет форматирования</td></tr>
+    <tr><td><strong>WisprFlow (бесплатный тариф)</strong></td><td><strong>0 ₽</strong></td><td><strong>5 минут</strong></td><td><strong>2000 слов/неделю. Данные уходят на сервер</strong></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h1 id="tips">🧼 Хозяйке на заметку</h1>
+<ul>
+  <li><strong>Говори естественно, не диктуй</strong> — WisprFlow работает лучше, когда говоришь как обычно. Паузы, «ну», «то есть» — всё уберёт.</li>
+  <li><strong>Хоткей зажимаешь, не нажимаешь</strong> — на Mac это <code>Fn</code>. Зажал → говоришь → отпустил → текст вставлен. Если нажал и отпустил быстро — ничего не произойдёт.</li>
+  <li><strong>Длинные мысли диктуй частями</strong> — если мысль сложная, раздели на 2–3 диктовки. Проще потом склеить, чем редактировать длинный поток.</li>
+  <li><strong>Русский понимает хорошо, но английский — лучше</strong> — технические термины (DWH, n8n, API) на английском распознаёт точнее. Если слово искажается — произнеси его чётче.</li>
+  <li><strong>Встроенный переводчик</strong> — скажи «переведи на английский: сколько сейчас времени?» — WisprFlow вставит «What time is it now?». Работает как устный переводчик прямо в потоке речи.</li>
+  <li><strong>Не диктуй секреты</strong> — пароли, номера карт, NDA-информация, доступы к рабочим системам — всё это уходит на сервер WisprFlow для расшифровки. Конфиденциальные данные вводи только с клавиатуры или используй локальные альтернативы (Pipit, Handy, SuperWhisper).</li>
+  <li><strong>В опенспейсе не работает</strong> — голосовой ввод идеален для работы из дома, кафе или отдельного кабинета. В офисе с коллегами — мешаешь другим.</li>
+  <li><strong>История — твой второй мозг</strong> — открывай History в WisprFlow, когда нужно вспомнить, что диктовал вчера. Промпты, идеи, заметки — всё там.</li>
+  <li><strong>Если плохо распознаёт — проверь микрофон</strong> — открой настройки WisprFlow → Audio → убедись, что выбран правильный микрофон. Внешний микрофон или гарнитура обычно работают лучше встроенного.</li>
+  <li><strong>Бесплатного тарифа хватает</strong> — 2000 слов в неделю. Для коротких промптов и заметок этого достаточно, а при активном использовании подписка ~$12/мес.</li>
+</ul>
+
+<hr>
+
+<h1 id="alt">🌀 Альтернативы и как выбрать</h1>
+<p>У каждого приложения для голосового ввода внутри работает модель, которая превращает речь в текст. Есть два принципиально разных подхода:</p>
+<ul>
+  <li><strong>Локальная модель</strong> — работает прямо на твоём компьютере. Не требует интернета, речь никуда не отправляется. Для работы её нужно сначала скачать. Две основные модели: Whisper (100+ языков, включая русский, нужен мощный процессор или видеокарта) и Parakeet от NVIDIA (работает на любом процессоре, 25 языков, включая русский в версии v3).</li>
+  <li><strong>Облачная модель (через API)</strong> — запись речи отправляется на сервер по API, там расшифровывается и возвращается назад в виде текста.</li>
+</ul>
+<p>Лучшие приложения добавляют второй шаг: нейросеть чистит текст перед выдачей — убирает слова-паразиты, расставляет знаки препинания, подстраивает стиль. У облачных это, как правило, включено, в локальных приложениях — не всегда.</p>
+
+<p><strong>Что реально стоит попробовать:</strong></p>
+<ul>
+  <li><strong>WisprFlow</strong> — <a href="https://wisprflow.ai/" target="_blank" rel="noopener noreferrer">https://wisprflow.ai/</a> — Mac, Windows, iOS, Android. Облачный, нейросеть-редактор убирает слова-паразиты и форматирует текст. 100+ языков, русский заявлен. 2000 слов/неделю бесплатно, далее ~$12/мес. Доступен из РФ без VPN. Самый популярный — именно его мы разбираем в этом уроке.</li>
+  <li><strong>Pipit</strong> — <a href="https://www.pipitvoice.com/" target="_blank" rel="noopener noreferrer">https://www.pipitvoice.com/</a> — только Mac. Локальный, модель Parakeet V3, 25 языков включая русский. Бесплатно навсегда. Самое быстрое распознавание — работает в реальном времени даже на слабом процессоре. Нет постобработки нейросетью — текст «сырой», но для промптов хватает.</li>
+  <li><strong>SuperWhisper</strong> — <a href="https://superwhisper.com/" target="_blank" rel="noopener noreferrer">https://superwhisper.com/</a> — Mac, Windows, iOS. Локальный Whisper, по желанию облачная постобработка через большие LLM. 100+ языков, русский поддерживается. $8.49/мес. Выбор тех, кому важна приватность.</li>
+</ul>
+
+<p><strong>Другие приложения:</strong></p>
+<ul>
+  <li><strong>Aqua Voice</strong> — <a href="https://aquavoice.com/" target="_blank" rel="noopener noreferrer">https://aquavoice.com/</a> — Mac, Windows. Облачный, нейросеть-редактор + пользовательский словарь. 49 языков, включая русский. 1000 слов бесплатно, далее $8/мес.</li>
+  <li><strong>Handy</strong> — <a href="https://handy.computer/" target="_blank" rel="noopener noreferrer">https://handy.computer/</a> — Mac, Windows, Linux. Бесплатный, open-source (MIT). Whisper + Parakeet V3. Можно подключить свои модели, включая российские.</li>
+  <li><strong>VoiceInk</strong> — <a href="https://tryvoiceink.com/" target="_blank" rel="noopener noreferrer">https://tryvoiceink.com/</a> — только Mac (Apple Silicon). Локальный, 100+ языков, $25–39 разовая покупка.</li>
+  <li><strong>Voibe</strong> — <a href="https://www.getvoibe.com/" target="_blank" rel="noopener noreferrer">https://www.getvoibe.com/</a> — только Mac. 100% офлайн, $99 lifetime. Интеграция с Cursor и VS Code — популярен среди разработчиков.</li>
+  <li><strong>Яндекс.Клавиатура</strong> — <a href="https://yandex.ru/project/keyboard/main" target="_blank" rel="noopener noreferrer">https://yandex.ru/project/keyboard/main</a> — только телефон (iOS, Android). Лучшее качество русского языка — модель Yandex SpeechKit обучена на русскоязычных данных. Бесплатно. Доступна без VPN.</li>
+</ul>
+
+<p><strong>На что смотреть при выборе:</strong></p>
+<p><strong>Скорость.</strong> Parakeet (Pipit, Handy) — самая быстрая модель: работает в реальном времени даже на слабом процессоре. Whisper (SuperWhisper, VoiceInk, Voibe) — нужен Apple Silicon или видеокарта, иначе задержка заметна. Облачные сервисы (WisprFlow, Aqua Voice) всегда быстрые — считает сервер, а не твой компьютер.</p>
+<p><strong>Качество текста.</strong> Облачные приложения с нейросетью-редактором (WisprFlow, Aqua Voice) выдают самый чистый результат — убирают мусор, расставляют знаки препинания, подстраивают стиль. Локальные дают «сырую» расшифровку, которую придётся подчищать. Исключение — SuperWhisper: есть опциональная постобработка через облачные LLM.</p>
+<p><strong>Русский язык.</strong> Лучше всех с русским справляется Яндекс.Клавиатура (но только на телефоне). На десктопе: Whisper (SuperWhisper, Handy, VoiceInk, Voibe) понимает русский хорошо, но технические термины и имена иногда искажает. Parakeet V3 (Pipit, Handy) тоже поддерживает русский, но качество пока уступает Whisper. Облачные WisprFlow и Aqua Voice заявляют русский, но детальных отзывов мало.</p>
+<p><strong>Приватность.</strong> Если диктуешь конфиденциальное — NDA, пароли, внутренние документы, фрагменты внутреннего ТЗ — выбирай локальное приложение: Handy, Pipit, VoiceInk или Voibe. Речь не покидает устройство.</p>
+<p><strong>Гибкость.</strong> Большинство приложений привязаны к одной модели. Исключения: Handy (open-source — можно подключить другие модели, включая российские) и SuperWhisper (облачные LLM для постобработки).</p>
+
+</main>
+</body>
+</html>
